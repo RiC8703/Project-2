@@ -1,0 +1,32 @@
+model,family,refit,fit s per fit,fit s total (test),inference s / origin,hardware,interpretability,MASE h=1-24
+LightGBM (exog),gradient boosting,once,4.013764915987849,4.013764915987849,0.1801,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.5778312994952043
+LightGBM_redsox (exog),gradient boosting,once,3.760684125008993,3.760684125008993,0.2044,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.5841909123100161
+XGBoost (exog),gradient boosting,once,3.10917733295355,3.10917733295355,0.2643,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.6269638186389298
+LightGBM_fcstweather (exog),gradient boosting,once,12.152909957920201,12.152909957920201,,CPU,Med,0.6556472174849581
+LightGBM_weatheronly (exog),gradient boosting,once,3.7673142080311663,3.7673142080311663,0.1844,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.6869740317168556
+NHITS (exog),deep learning,once,163.43011434872946,163.43011434872946,0.0009709484556801299,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.7350716927862282
+TCN (exog),deep learning,once,140.11112705866495,140.11112705866495,0.0018126495882996127,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.7981091258165149
+GRU (exog),deep learning,once,86.45090635617574,86.45090635617574,0.0017877969986353165,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.8113563982604137
+LSTM (exog),deep learning,once,105.80078013737996,105.80078013737996,0.002353462398561657,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.8494671876196401
+ChronosBoltFT (noexog),foundation,once,722.5,722.5,0.33,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.876013868496436
+ChronosBolt (noexog),foundation,none (zero-shot),0.0,0.0,0.4162100828610934,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.8784713697927495
+TimesFM (noexog),foundation,none (zero-shot),0.0,0.0,0.09073076492700821,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.8942354746249146
+LightGBM_eventsonly (exog),gradient boosting,once,3.2651047910330817,3.2651047910330817,0.1775,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.9184844834314936
+NHITS (noexog),deep learning,once,54.94891834259033,54.94891834259033,0.0007033327705839761,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.9247416446828152
+TCN (noexog),deep learning,once,178.63963985443115,178.63963985443115,0.0017106349651630109,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.9725738524507364
+LightGBM (noexog),gradient boosting,once,1.5861255420022644,1.5861255420022644,0.1447,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,0.9829786376561853
+Moirai (noexog),foundation,none (zero-shot),0.0,0.0,0.1088027862402109,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,0.9871793685379208
+Prophet (exog),statistical,once,12.480509290995542,12.480509290995542,0.0315,"CPU only, Apple Silicon arm64 Mac laptop, single process",High,1.0061511355898551
+ARIMA_SDiff168 (exog),statistical,once,9.179538665979635,9.179538665979635,0.02,"CPU only, Apple Silicon arm64 Mac laptop, single process",High,1.0133728948475904
+MSTL_AutoETS (noexog),statistical,every origin (39),0.5020141939043801,19.578553562270823,0.6066,"CPU only, Apple Silicon arm64 Mac laptop, single process",High,1.0173360978795656
+PatchTST (noexog),deep learning,once,249.40736389160156,249.40736389160156,0.0009863315484462641,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,1.0177704127992284
+XGBoost (noexog),gradient boosting,once,2.9461518329917453,2.9461518329917453,0.2152,"CPU only, Apple Silicon arm64 Mac laptop, single process",Med,1.0483449908734666
+LSTM (noexog),deep learning,once,220.01319694519043,220.01319694519043,0.003044562462048653,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,1.055564324908462
+Moirai (exog),foundation,none (zero-shot),0.0,0.0,3.0051195667340207,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,1.0614734046690033
+GRU (noexog),deep learning,once,134.64513993263245,134.64513993263245,0.0018714146736340646,"CPU only, Apple Silicon arm64 Mac laptop, single process",Low,1.0675175908716508
+WindowAverage4w (noexog),baseline,every origin (39),0.0006277227501134172,0.02448118725442327,,CPU,High,1.1033112645820098
+Prophet (noexog),statistical,once,7.227068040985614,7.227068040985614,0.0165,"CPU only, Apple Silicon arm64 Mac laptop, single process",High,1.238893715869457
+ARIMA_SDiff168 (noexog),statistical,once,0.08801129198400304,0.08801129198400304,0.0145,"CPU only, Apple Silicon arm64 Mac laptop, single process",High,1.3371359422861953
+SeasonalNaive168 (noexog),baseline,every origin (39),0.0005205761162170137,0.020302468532463532,,CPU,High,1.3645811834773123
+SeasonalNaive24 (noexog),baseline,every origin (39),0.0005616562501437818,0.02190459375560749,,CPU,High,2.0389513417824596
+Naive (noexog),baseline,every origin (39),0.0002626305963181389,0.010242593256407416,,CPU,High,3.228852670316015

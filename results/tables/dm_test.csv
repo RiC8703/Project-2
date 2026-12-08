@@ -1,0 +1,7 @@
+model,vs,n hours,DM stat,p-value
+LightGBM (exog),SeasonalNaive168 (noexog),936,-6.943763990659786,3.817834937080988e-12
+LightGBM (exog),LightGBM (noexog),936,-6.07569005001865,1.2345566791083229e-09
+LightGBM (exog),LightGBM_eventsonly (exog),936,-4.35171345891147,1.3507772356646797e-05
+LightGBM (exog),LightGBM_fcstweather (exog),936,-2.1653739695692913,0.03035905783033832
+LightGBM (exog),LightGBM_redsox (exog),936,-0.35880034443820913,0.7197444549753489
+LightGBM (exog),LightGBM_weatheronly (exog),936,-3.565463154633995,0.000363214189418537

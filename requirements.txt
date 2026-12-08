@@ -1,0 +1,21 @@
+pandas
+pyarrow
+duckdb
+requests
+holidays
+statsmodels
+statsforecast
+mlforecast
+lightgbm
+xgboost
+shap
+prophet
+neuralforecast
+torch
+chronos-forecasting
+matplotlib
+seaborn
+optuna
+timesfm[torch]
+
+# Moirai (uni2ts) needs its own env: see requirements-moirai.txt (.venv-moirai, Python 3.11)

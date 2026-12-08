@@ -1,0 +1,1 @@
+{"inference_s_per_origin": 0.0009709484556801299, "hardware": "CPU only, Apple Silicon arm64 Mac laptop, single process", "fit_seconds_test_refit": 163.43011434872946, "n_seeds": 3, "note": "fit_seconds_test_refit = wall-clock of ONE Train+Val refit (mean over seeds); selection fits excluded"}

@@ -1,0 +1,7 @@
+# Separate env for Moirai zero-shot (HAG-22). uni2ts pins numpy~=1.26 and torch<2.5, which clash with
+# the main .venv (Python 3.13, numpy 2.x, torch 2.15), so it lives in .venv-moirai (Python 3.11):
+#   uv venv --python 3.11 .venv-moirai && uv pip install --python .venv-moirai/bin/python -r requirements-moirai.txt
+# Resolved at install (2026-12-06): uni2ts 2.0.0, torch 2.4.1, numpy 1.26.4, gluonts 0.14.3, pandas 2.3.3, pyarrow 17.0.0
+uni2ts==2.0.0
+pandas==2.3.3
+pyarrow==17.0.0   # verified with numpy 1.26; the unpinned pyarrow 26.0.1 failed to import

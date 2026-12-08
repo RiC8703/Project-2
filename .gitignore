@@ -1,0 +1,23 @@
+# data and large artifacts (never commit)
+data/
+*.parquet
+*.zip
+*.csv.gz
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+lightning_logs/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+.claude/settings.local.json
+logs/
+report/build/
+*.aux
+*.log
+CLAUDE.MD/
+.venv-moirai/

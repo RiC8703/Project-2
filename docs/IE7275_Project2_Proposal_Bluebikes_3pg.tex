@@ -1,0 +1,255 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,top=0.70in,bottom=0.58in,left=0.85in,right=0.85in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\usepackage{microtype}
+\usepackage{colortbl}
+
+% ---- colours -------------------------------------------------------------
+\definecolor{accent}{HTML}{2F6FA8}
+\definecolor{headtext}{HTML}{1F2D3D}
+\definecolor{tablehead}{HTML}{EDF3F8}
+\definecolor{rulegrey}{HTML}{C8D2DC}
+\definecolor{bodytext}{HTML}{23313F}
+
+% ---- fonts ---------------------------------------------------------------
+\setmainfont{Avenir Next}[
+  UprightFont={* Regular}, BoldFont={* Demi Bold},
+  ItalicFont={* Italic}, BoldItalicFont={* Demi Bold Italic},
+  Scale=0.96]
+\newfontfamily\headfont{Charter}[
+  UprightFont={* Roman}, BoldFont={* Bold}, ItalicFont={* Italic}]
+\setmonofont{Menlo}[Scale=0.80]
+
+\color{bodytext}
+\linespread{1.03}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\emergencystretch}{2em}
+
+% ---- section styling -----------------------------------------------------
+\titleformat{\section}
+  {\headfont\bfseries\large\color{headtext}}
+  {\color{accent}\normalsize\thesection\hspace{6pt}}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+\titleformat{\subsection}
+  {\bfseries\normalsize\color{headtext}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{1pt}
+
+\setlist[itemize]{leftmargin=12pt,itemsep=1.2pt,topsep=2pt,parsep=0pt,label=\textcolor{accent}{\textbullet}}
+
+\newcommand{\rqlabel}[1]{\textcolor{accent}{\textbf{\small #1}}}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\newcommand{\thead}[1]{\textbf{\small #1}}
+
+\begin{document}
+\pagestyle{empty}
+
+% ======================= TITLE BLOCK =====================================
+{\footnotesize\ttfamily\color{accent}IE7275 \,$\cdot$\, FALL 2026 \,$\cdot$\, GROUP PROJECT 2 PROPOSAL}
+
+\vspace{5pt}
+{\headfont\bfseries\fontsize{21}{24}\selectfont\color{headtext}
+Forecasting Hourly Bluebikes Demand in Greater Boston\par}
+
+\vspace{3pt}
+{\headfont\itshape\fontsize{10.5}{13}\selectfont\color{accent}
+Comparing statistical, machine learning, deep learning, and foundation models with weather
+and academic-calendar effects\par}
+
+\vspace{7pt}
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}l@{\hspace{12pt}}l@{}}
+{\ttfamily\footnotesize\color{accent}TEAM} & Rishi Hirpara \,$\cdot$\, Devansh Nayak \,$\cdot$\, Venkatashivsai Muppidi\\
+{\ttfamily\footnotesize\color{accent}TOPIC} & Developing and Evaluating Time Series Forecasting Models\\
+{\ttfamily\footnotesize\color{accent}SUBMITTED} & October 2026\\
+\end{tabular}}
+
+\vspace{4pt}
+{\color{rulegrey}\hrule height 0.6pt}
+
+% ======================= 1. MOTIVATION ===================================
+\section{Motivation and Problem Statement}
+
+Bluebikes is the public bike-share system serving Boston, Cambridge, Somerville, Brookline, and
+surrounding municipalities. The operator rebalances bikes between stations and plans staffing and
+maintenance around expected demand, so forecasts of ridership at hourly resolution support these
+decisions directly. The problem is a demanding one: overlapping daily, weekly, and yearly
+seasonality, strong weather dependence, holiday effects, and — in Boston specifically — a large
+student population whose academic calendar shifts demand sharply at semester boundaries. We propose
+to forecast \textbf{hourly system-wide trip counts} and to compare a range of forecasting approaches
+on accuracy, stability, and complexity.
+
+\subsection{Research questions}
+\begin{itemize}[label=,leftmargin=34pt,itemsep=1.5pt]
+\item[\rqlabel{RQ1}] How much do external factors (weather, public holidays, university calendar)
+improve accuracy over models using only demand history and calendar time?
+\item[\rqlabel{RQ2}] Do deep learning and pretrained foundation models outperform a well-tuned
+gradient-boosting model and classical statistical models on this data?
+\item[\rqlabel{RQ3}] How does accuracy degrade from short horizons (1 hour, 24 hours) to a long
+horizon (168 hours)?
+\item[\rqlabel{RQ4}] \textit{Stretch:} does a single global model trained across the busiest stations
+beat separate per-station models?
+\end{itemize}
+
+% ======================= 2. DATASET ======================================
+\section{Dataset}
+
+\subsection{Primary source: Bluebikes trip history}
+Bluebikes publishes anonymized trip records as monthly files at
+\href{https://bluebikes.com/system-data}{bluebikes.com/system-data} (raw files:
+\texttt{s3.amazonaws.com/hubway-data}), available from 2015 through September 2026. Each row is one
+trip.
+
+\vspace{2pt}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{92pt}X@{}}
+\arrayrulecolor{rulegrey}\toprule
+\rowcolor{tablehead} \thead{Property} & \thead{Detail}\\
+\midrule
+Raw granularity & Individual trips, start and end timestamps at millisecond precision\\
+Key fields & \texttt{started\_at}, \texttt{start\_station\_id}, \texttt{rideable\_type}, \texttt{member\_casual}\\
+Volume & Roughly 4–5 million trips per year; 582,663 trips in August 2026 alone\\
+Study period & January 2022 – September 2026 (about 41,000 hourly observations)\\
+Modeling grain & Hourly trip counts, system-wide; daily aggregates for long-horizon analysis\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{3pt}
+We begin in 2022 to avoid the structural break caused by COVID-19 in 2020–2021, and because the file
+format changed between the older Hubway-era layout and the current one.
+
+\subsection{External data}
+\vspace{2pt}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{118pt}Xp{52pt}@{}}
+\arrayrulecolor{rulegrey}\toprule
+\rowcolor{tablehead} \thead{Factor} & \thead{Source} & \thead{Granularity}\\
+\midrule
+Temperature, precipitation, snowfall, wind, humidity & Open-Meteo Historical Weather API; NOAA NCEI Local Climatological Data (Boston Logan, USW00014739) & Hourly\\
+Public holidays (US, MA) & Python \texttt{holidays} package & Daily\\
+University term, break, move-in & Published academic calendars of Northeastern, BU, Harvard, MIT & Daily indicator\\
+Major events & Boston Marathon and Red Sox home-game schedules & Daily indicator\\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Preprocessing plan}
+\begin{itemize}
+\item \textbf{Schema harmonization:} load only required columns from each monthly file, mapped to one schema.
+\item \textbf{Cleaning:} drop trips under one minute or over 24 hours, and trips with missing station identifiers.
+\item \textbf{Aggregation:} resample to hourly counts by start time; hours with no trips recorded as zero, not missing.
+\item \textbf{Missing values:} interpolate gaps in the weather series; flag system outages and gaps in the trip records.
+\item \textbf{Time handling:} convert to one local time zone and resolve duplicated and skipped hours at daylight-saving transitions.
+\item \textbf{Feature engineering:} lagged demand (1, 24, 168 hours), rolling statistics, hour-of-day and day-of-week encodings, external factors.
+\item \textbf{Scaling:} log-transform or standardize counts for neural models, with scalers fit on training data only.
+\item \textbf{Chronological split:} train 2022–2024, validate 2025, test January–September 2026, plus rolling-origin backtesting for stability. Data is never shuffled across time.
+\end{itemize}
+
+% ======================= 3. EDA =========================================
+\section{Exploratory Data Analysis}
+\begin{itemize}
+\item Time series plots at hourly, daily, and monthly resolution, showing trend and system growth.
+\item Multi-seasonal decomposition (MSTL) separating daily, weekly, and yearly components.
+\item ACF and PACF plots, with attention to lags 24 and 168.
+\item Hour-of-day by day-of-week heatmaps: weekday commuting peaks against weekend leisure, members against casual riders.
+\item Demand against temperature and precipitation.
+\item Anomaly identification: snowstorms, holidays, Marathon Monday, September student move-in.
+\end{itemize}
+
+% ======================= 4. MODELS ======================================
+\section{Forecasting Approach}
+
+Models of increasing complexity, all evaluated on identical splits and forecast horizons.
+
+\vspace{2pt}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{64pt}p{170pt}X@{}}
+\arrayrulecolor{rulegrey}\toprule
+\rowcolor{tablehead} \thead{Category} & \thead{Models} & \thead{Role in the study}\\
+\midrule
+Baselines & Naïve, seasonal naïve (same hour one week earlier), moving average & The reference every other model must beat\\
+Statistical & SARIMAX with Fourier terms, MSTL with ETS, Prophet with external regressors & Interpretable, handle multiple seasonalities\\
+Machine learning & LightGBM / XGBoost on lag, calendar, and weather features & Strong tabular benchmark; SHAP feature importance\\
+Deep learning & LSTM/GRU, Temporal Convolutional Network, N-HiTS, Temporal Fusion Transformer or PatchTST & Sequence models, including Transformers that accept external inputs\\
+Foundation models & Chronos-Bolt, TimesFM, Moirai (zero-shot; fine-tuned if time allows) & Tests whether pretrained models match trained ones without task-specific training\\
+\bottomrule
+\end{tabularx}}
+
+\vspace{3pt}
+Implementation in Python: \texttt{pandas}/\texttt{DuckDB} for data handling; \texttt{statsmodels},
+\texttt{statsforecast}, \texttt{mlforecast}, and \texttt{neuralforecast} or \texttt{darts} for
+modeling; PyTorch for the neural networks. GPU training on Google Colab or the Northeastern research
+cluster.
+
+% ======================= 5. EVALUATION ==================================
+\section{Evaluation Plan}
+\begin{itemize}
+\item \textbf{Metrics:} MAE, RMSE, sMAPE, and MASE relative to the seasonal naïve baseline. Plain MAPE is unsuitable because overnight hours can have zero trips.
+\item \textbf{Horizons:} 1 hour and 24 hours ahead (short term); 168 hours, one week, ahead (long term).
+\item \textbf{Stability:} rolling-origin backtests across all four seasons, reporting mean and spread of each metric.
+\item \textbf{Ablation:} every feature-capable model trained with and without external factors, answering RQ1.
+\item \textbf{Uncertainty:} prediction-interval coverage for models producing probabilistic forecasts.
+\item \textbf{Trade-offs:} training time, inference cost, and interpretability reported alongside accuracy.
+\end{itemize}
+
+% ======================= 6. OUTCOMES ====================================
+\section{Expected Outcomes}
+\begin{itemize}
+\item A clean, reproducible hourly Bluebikes dataset for 2022–2026 merged with weather and calendar features.
+\item A benchmark table covering all models across three horizons and multiple backtest windows.
+\item We expect every advanced model to beat the seasonal naïve baseline, weather to be the largest external gain (especially at 24 hours), and gradient boosting to be highly competitive with deep learning on a single series of this size.
+\item A quantified accuracy drop from short to long horizons, and an assessment of whether foundation models are practical when training data and compute are limited.
+\item \textbf{Deliverables:} a Jupyter Notebook with all code and experiments, and a PDF report covering dataset, EDA, model design, results, insights, and limitations.
+\end{itemize}
+
+% ======================= 7. TEAM ========================================
+\section{Team Responsibilities}
+\vspace{2pt}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{104pt}X@{}}
+\arrayrulecolor{rulegrey}\toprule
+\rowcolor{tablehead} \thead{Member} & \thead{Primary responsibilities}\\
+\midrule
+Rishi Hirpara & Data acquisition and cleaning, external-data merge, EDA, baseline models, rolling backtest framework\\
+Devansh Nayak & Statistical models (SARIMAX, MSTL/ETS, Prophet), gradient boosting, feature engineering, SHAP analysis\\
+Venkatashivsai Muppidi & Deep learning models (LSTM/GRU, TCN, N-HiTS, TFT/PatchTST) and foundation-model evaluation\\
+All members & Shared evaluation code and metrics, results interpretation, report writing, presentation\\
+\bottomrule
+\end{tabularx}}
+
+% ======================= 8. TIMELINE ====================================
+\section{Timeline}
+\vspace{2pt}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{64pt}X@{}}
+\arrayrulecolor{rulegrey}\toprule
+\rowcolor{tablehead} \thead{Week of} & \thead{Milestone}\\
+\midrule
+Oct 26 & Proposal approval; data download, cleaning, hourly aggregation\\
+Nov 2 & External data merged; EDA complete; baseline models\\
+Nov 9 & Statistical and gradient-boosting models; shared evaluation framework\\
+Nov 16 & Deep learning and foundation models; external-factor ablations\\
+Nov 23–30 & Rolling backtests and horizon comparison; results analysis, figures, report drafting\\
+Dec 10 & Final submission of notebook and PDF report\\
+\bottomrule
+\end{tabularx}}
+
+% ======================= 9. RISKS =======================================
+\section{Risks and Mitigation}
+\begin{itemize}
+\item \textbf{System expansion:} new stations and e-bikes create an upward trend. We model the trend explicitly and discuss it as a limitation.
+\item \textbf{Weather leakage:} observed weather is not known at forecast time. We state this clearly and, where feasible, compare against lagged weather inputs.
+\item \textbf{Data volume:} millions of trip rows are reduced early with DuckDB and column-selective loading.
+\item \textbf{Compute limits:} deep models are sized for free GPU resources; zero-shot foundation models need no training.
+\end{itemize}
+
+\end{document}

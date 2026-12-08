@@ -1,0 +1,1 @@
+{"inference_s_per_origin": 3.0051195667340207, "hardware": "CPU only, Apple Silicon arm64 Mac laptop, single process", "fit_seconds_test_refit": 0.0, "n_seeds": 1, "note": "zero-shot Salesforce/moirai-1.1-R-base, context 2048 h, patch 32, 100 samples, quantiles from samples; load 0.4 s; covariates: 20"}

@@ -1,0 +1,7 @@
+{
+  "inference_s_per_origin": 0.2152,
+  "hardware": "CPU only, Apple Silicon arm64 Mac laptop, single process",
+  "n_origins_timed": 5,
+  "fit_seconds_total": 5.63,
+  "fit_seconds_note": "2 fits: fall-check model + test model (tuning excluded)"
+}

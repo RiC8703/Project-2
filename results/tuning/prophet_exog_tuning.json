@@ -1,0 +1,95 @@
+{
+  "results": [
+    {
+      "cps": 0.01,
+      "mode": "additive",
+      "log_scale": true,
+      "val_mae": 163.3000527370025,
+      "fit_seconds": 5.83948754100129
+    },
+    {
+      "cps": 0.01,
+      "mode": "additive",
+      "log_scale": false,
+      "val_mae": 211.9667350400946,
+      "fit_seconds": 5.428950582980178
+    },
+    {
+      "cps": 0.01,
+      "mode": "multiplicative",
+      "log_scale": true,
+      "val_mae": 205.8286798458172,
+      "fit_seconds": 5.960126332996879
+    },
+    {
+      "cps": 0.01,
+      "mode": "multiplicative",
+      "log_scale": false,
+      "val_mae": 180.46905430004,
+      "fit_seconds": 12.747143957996741
+    },
+    {
+      "cps": 0.05,
+      "mode": "additive",
+      "log_scale": true,
+      "val_mae": 152.46313053362013,
+      "fit_seconds": 7.5788765419856645
+    },
+    {
+      "cps": 0.05,
+      "mode": "additive",
+      "log_scale": false,
+      "val_mae": 192.52919603645176,
+      "fit_seconds": 9.802786957996432
+    },
+    {
+      "cps": 0.05,
+      "mode": "multiplicative",
+      "log_scale": true,
+      "val_mae": 434.2985650718278,
+      "fit_seconds": 7.960958291019779
+    },
+    {
+      "cps": 0.05,
+      "mode": "multiplicative",
+      "log_scale": false,
+      "val_mae": 225.08633784072262,
+      "fit_seconds": 16.389326750009786
+    },
+    {
+      "cps": 0.2,
+      "mode": "additive",
+      "log_scale": true,
+      "val_mae": 169.42674306364876,
+      "fit_seconds": 10.218738708004821
+    },
+    {
+      "cps": 0.2,
+      "mode": "additive",
+      "log_scale": false,
+      "val_mae": 176.2688904420362,
+      "fit_seconds": 19.69846816698555
+    },
+    {
+      "cps": 0.2,
+      "mode": "multiplicative",
+      "log_scale": true,
+      "val_mae": 1666.599737632065,
+      "fit_seconds": 8.5997801659978
+    },
+    {
+      "cps": 0.2,
+      "mode": "multiplicative",
+      "log_scale": false,
+      "val_mae": 253.48741161998237,
+      "fit_seconds": 11.626255125040188
+    }
+  ],
+  "best": {
+    "cps": 0.05,
+    "mode": "additive",
+    "log_scale": true,
+    "val_mae": 152.46313053362013,
+    "fit_seconds": 7.5788765419856645
+  }
+}

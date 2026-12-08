@@ -1,0 +1,119 @@
+{
+  "GRU__noexog__val__s42": {
+    "fit_seconds": 434.031592130661,
+    "best_step": 700,
+    "best_val_loss": 0.08814561525731696,
+    "steps_run": 1199,
+    "device": "cpu",
+    "phase": "val",
+    "seed": 42,
+    "infer_seconds_per_origin": 0.006743779549231896
+  },
+  "GRU__noexog__test__s42": {
+    "fit_seconds": 134.64513993263245,
+    "best_step": null,
+    "best_val_loss": null,
+    "steps_run": 699,
+    "device": "cpu",
+    "phase": "test",
+    "seed": 42,
+    "infer_seconds_per_origin": 0.0018714146736340646
+  },
+  "GRU__exog__val__s42": {
+    "fit_seconds": 205.80918908119202,
+    "best_step": 400,
+    "best_val_loss": 0.08153822741288175,
+    "steps_run": 899,
+    "device": "cpu",
+    "phase": "val",
+    "seed": 42,
+    "infer_seconds_per_origin": 0.0036622377542349007
+  },
+  "GRU__exog__val__s43": {
+    "fit_seconds": 203.3357388973236,
+    "best_step": 400,
+    "best_val_loss": 0.08185036225345046,
+    "steps_run": 899,
+    "device": "cpu",
+    "phase": "val",
+    "seed": 43,
+    "infer_seconds_per_origin": 0.004038407252385066
+  },
+  "GRU__exog__val__s44": {
+    "fit_seconds": 226.82965397834778,
+    "best_step": 500,
+    "best_val_loss": 0.07400444347408477,
+    "steps_run": 999,
+    "device": "cpu",
+    "phase": "val",
+    "seed": 44,
+    "infer_seconds_per_origin": 0.0037555327782264124
+  },
+  "GRU__exog__test__s42": {
+    "fit_seconds": 78.770987033844,
+    "best_step": null,
+    "best_val_loss": null,
+    "steps_run": 399,
+    "device": "cpu",
+    "phase": "test",
+    "seed": 42,
+    "infer_seconds_per_origin": 0.0018809514167981271
+  },
+  "GRU__exog__test__s43": {
+    "fit_seconds": 80.54434514045715,
+    "best_step": null,
+    "best_val_loss": null,
+    "steps_run": 399,
+    "device": "cpu",
+    "phase": "test",
+    "seed": 43,
+    "infer_seconds_per_origin": 0.0019944142072628704
+  },
+  "GRU__exog__test__s44": {
+    "fit_seconds": 100.03738689422607,
+    "best_step": null,
+    "best_val_loss": null,
+    "steps_run": 499,
+    "device": "cpu",
+    "phase": "test",
+    "seed": 44,
+    "infer_seconds_per_origin": 0.001488025371844952
+  },
+  "ChronosBoltFT__noexog": {
+    "val": {
+      "fit_seconds": 2400.10733795166,
+      "best_step": 200,
+      "best_val_loss": 10.923233032226562,
+      "val_history": [
+        [
+          0,
+          12.411924362182617
+        ],
+        [
+          100,
+          11.310347557067871
+        ],
+        [
+          200,
+          10.923233032226562
+        ],
+        [
+          300,
+          11.00654411315918
+        ],
+        [
+          400,
+          11.223584175109863
+        ]
+      ],
+      "steps_run": 478
+    },
+    "test": {
+      "fit_seconds": 722.4922790527344,
+      "best_step": 200,
+      "best_val_loss": null,
+      "val_history": [],
+      "steps_run": 200
+    }
+  }
+}

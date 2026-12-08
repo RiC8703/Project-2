@@ -1,0 +1,35 @@
+{
+  "ChronosBoltFT__noexog": {
+    "val": {
+      "fit_seconds": 152.19104194641113,
+      "best_step": 30,
+      "best_val_loss": 9.20644760131836,
+      "val_history": [
+        [
+          0,
+          10.542887687683105
+        ],
+        [
+          10,
+          9.469266891479492
+        ],
+        [
+          20,
+          9.272385597229004
+        ],
+        [
+          30,
+          9.20644760131836
+        ]
+      ],
+      "steps_run": 30
+    },
+    "test": {
+      "fit_seconds": 145.66914677619934,
+      "best_step": 30,
+      "best_val_loss": null,
+      "val_history": [],
+      "steps_run": 30
+    }
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "aicc_grid": [
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 4159.416790866712,
+      "fit_seconds": 24.39336041599745
+    },
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 4158.132174531984,
+      "fit_seconds": 27.587364792008884
+    },
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 4146.357279117439,
+      "fit_seconds": 26.024487207992934
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3823.150466450344,
+      "fit_seconds": 25.91928154201014
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3821.7402788719514,
+      "fit_seconds": 26.90003170800628
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3814.5041312866656,
+      "fit_seconds": 29.43488591699861
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3573.381859842974,
+      "fit_seconds": 28.744627250009216
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3588.2787621478847,
+      "fit_seconds": 30.710635416966397
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3566.529091179471,
+      "fit_seconds": 30.929863333003595
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 1,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 4037.3488295442094,
+      "fit_seconds": 23.5037916660076
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 1,
+      "q": 1,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3705.829072977899,
+      "fit_seconds": 29.624889249971602
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 2,
+      "q": 1,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3590.274987019233,
+      "fit_seconds": 31.279483499994967
+    },
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 114877.24453714819,
+      "fit_seconds": 24.02247329201782
+    },
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 114880.3449754506,
+      "fit_seconds": 25.21017341699917
+    },
+    {
+      "family": "fourier",
+      "k24": 4,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 114879.14943436073,
+      "fit_seconds": 27.459546166996006
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113655.860473883,
+      "fit_seconds": 22.67259750002995
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113659.3913811857,
+      "fit_seconds": 25.449975833995268
+    },
+    {
+      "family": "fourier",
+      "k24": 5,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113657.88873041882,
+      "fit_seconds": 26.952713624981698
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113193.23057726427,
+      "fit_seconds": 22.39153741701739
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 4,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113196.58751048558,
+      "fit_seconds": 28.534186833014246
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113195.8971789034,
+      "fit_seconds": 25.88313112501055
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 1,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113896.77772626362,
+      "fit_seconds": 22.4714799579815
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 1,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113235.3320554402,
+      "fit_seconds": 24.43889383302303
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 2,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113189.08384908558,
+      "fit_seconds": 28.253719792002812
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3182.266754104262,
+      "fit_seconds": 12.424404124962166
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 1,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3360.0983568043175,
+      "fit_seconds": 8.285639208042994
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 1,
+      "q": 1,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3192.6442261282236,
+      "fit_seconds": 12.316256040998269
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 2,
+      "q": 1,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3183.6710466175114,
+      "fit_seconds": 14.931659124966245
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 2,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 107865.09143564495,
+      "fit_seconds": 12.942988249997143
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 1,
+      "q": 0,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 108081.05472043625,
+      "fit_seconds": 8.663205125019886
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 1,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 107848.57232373602,
+      "fit_seconds": 12.985711541958153
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 2,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 107862.09017640495,
+      "fit_seconds": 13.577672916988377
+    }
+  ],
+  "finalists": [
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 5,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3566.529091179471,
+      "val_mae": 171.69970730139664
+    },
+    {
+      "family": "fourier",
+      "k24": 6,
+      "k168": 3,
+      "p": 2,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 113189.08384908558,
+      "val_mae": 219.87647558022346
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 2,
+      "q": 0,
+      "log_scale": true,
+      "exog": true,
+      "aicc": 3182.266754104262,
+      "val_mae": 119.29311677451417
+    },
+    {
+      "family": "sdiff168",
+      "k24": 0,
+      "k168": 0,
+      "p": 1,
+      "q": 1,
+      "log_scale": false,
+      "exog": true,
+      "aicc": 107848.57232373602,
+      "val_mae": 124.37829922600947
+    }
+  ],
+  "best": {
+    "family": "sdiff168",
+    "k24": 0,
+    "k168": 0,
+    "p": 2,
+    "q": 0,
+    "log_scale": true,
+    "exog": true,
+    "aicc": 3182.266754104262,
+    "val_mae": 119.29311677451417
+  }
+}
