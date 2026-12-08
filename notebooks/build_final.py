@@ -1,4 +1,4 @@
-"""Builds the final deliverable IE7275_Project2_Bluebikes.ipynb (Plan §7.1) in the project root
+"""Builds the final deliverable IE7275_Project2_Bluebikes.ipynb in the project root
 from the team's working notebooks. Rebuild whenever a source notebook changes:
 
     .venv/bin/python notebooks/build_final.py
@@ -145,7 +145,7 @@ if VENKAT_NB and Path(VENKAT_NB).exists():
             md(c.source)
 else:
     md("## 9 Deep learning\n## 10 Foundation models\n_[Pending: Venkat's merge-ready notebook.]_")
-md("**Moirai retraining (stretch).** `uni2ts` needs numpy 1.26, so Moirai runs in its own environment `.venv-moirai` "
+md("**Moirai retraining.** `uni2ts` needs numpy 1.26, so Moirai runs in its own environment `.venv-moirai` "
    "(Python 3.11, `requirements-moirai.txt`). With `RUN_TRAINING = True` and `MOIRAI_PATH` set to a local copy of "
    "`Salesforce/moirai-1.1-R-base`, the cell below prepares the inputs in this environment, runs inference in `.venv-moirai` "
    "with the selected patch size 32, and writes the forecast files back here. The patch-size search (16/32/64 on the "
@@ -173,7 +173,7 @@ code('''for title, f in [("11.4 MAE by horizon", "eval_horizon_curve.png"), ("11
                 [(f"11.9 Overlay {p.stem[13:]}", p.name) for p in sorted(FIGS.glob("eval_overlay_*.png"))]:
     display(Markdown(f"### {title}")); display(Image(filename=str(FIGS / f)))''')
 
-md("### 11.10 Stretch: forecast weather instead of observed weather\n"
+md("### 11.10 Forecast weather instead of observed weather\n"
    "Every other exog run uses *observed* weather for the forecast week, an oracle no forecaster has at the origin. "
    "`src/weather_forecast.py` pulls archived forecasts from Open-Meteo's Previous Runs API: for origin O and hour h the "
    "value predicted ceil(h/24) days before that hour, so issued at most O - 1 h. `src/models_lgbm_fcst.py` refits the "
@@ -190,9 +190,36 @@ display(Markdown("**LightGBM by weather input (MASE)**\\n\\n" + (TABLES / "weath
 
 # ------------------------------------------------------------------ 12 Conclusions
 _rep = (ROOT / "report" / "report.md").read_text()
-_disc = _rep[_rep.index("# 6 Discussion"):_rep.index("# Appendix")]
+_disc = _rep[_rep.index("# 6 Discussion"):_rep.index("# References")]
 _disc = re.sub(r"<!--.*?-->", "", _disc, flags=re.S).replace("# 6 Discussion", "## 12 Conclusions", 1)
 md(_disc.strip())
+
+# ------------------------------------------------------------------ text cleanup
+# The teammates' source notebooks keep internal planning labels (execution-plan section numbers and
+# MUST/SHOULD/stretch tiers). They mean nothing to a reader of the deliverable, so they are rewritten here,
+# in markdown cells only; the source notebooks are left untouched. Each rule must still match something,
+# so a rule that goes stale after a source edit is reported instead of silently doing nothing.
+CLEANUP = [
+    ("Grid from Plan §5.2: changepoint_prior_scale", "Grid: changepoint_prior_scale"),
+    ("### 7.3 ARIMA (Plan §5.2 SHOULD)", "### 7.3 ARIMA"),
+    ("### 8.3 XGBoost robustness check (Plan §5.3 SHOULD)", "### 8.3 XGBoost robustness check"),
+    (" plus Red Sox home-game flags (Plan §3.4 SHOULD).", " plus Red Sox home-game flags."),
+    ("Models: N-HiTS and LSTM (MUST), TCN and PatchTST (SHOULD; PatchTST takes no external inputs, so univariate), GRU (stretch;\n"
+     "same settings, inputs and protocol as LSTM with a GRU cell).",
+     "Models: N-HiTS, LSTM, TCN, PatchTST (takes no external inputs, so univariate) and GRU (same settings,\n"
+     "inputs and protocol as LSTM with a GRU cell)."),
+    ("*Stretch.* **Moirai** zero-shot", "*A third foundation model.* **Moirai** zero-shot"),
+]
+for old, new in CLEANUP:
+    hits = [c for c in cells if c.cell_type == "markdown" and old in c.source]
+    if not hits:
+        print("WARNING: cleanup rule matched nothing:", old[:70])
+    for c in hits:
+        c.source = c.source.replace(old, new)
+leftover = [c.source.splitlines()[0] for c in cells if c.cell_type == "markdown"
+            and re.search(r"Plan §|\bMUST\b|\bSHOULD\b|[Ss]tretch", c.source)]
+if leftover:
+    print("WARNING: planning labels left in markdown cells:", leftover)
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"}})
 nbf.write(nb, OUT)

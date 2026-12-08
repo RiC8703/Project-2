@@ -84,6 +84,7 @@
 \newunicodechar{≤}{\ensuremath{\leq}}
 \newunicodechar{≥}{\ensuremath{\geq}}
 \newunicodechar{∈}{\ensuremath{\in}}
+\usepackage{xurl}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -111,6 +112,28 @@ Deep Learning and Foundation Models}
 
 \begin{document}
 \maketitle
+\begin{abstract}
+Bluebikes, Metro Boston's bike-share system, needs hourly demand
+forecasts to rebalance bikes and plan staff. We forecast system-wide
+hourly trips one week (168 hours) ahead, using 20.3 million trips from
+January 2022 to September 2026 joined with hourly weather, public
+holidays and a university academic calendar. On one shared
+rolling-origin protocol (39 weekly origins in January to September 2026,
+plus 13 fall-check origins in late 2025) we compare four baselines,
+statistical models (MSTL + ETS, Prophet, seasonal ARIMA), gradient
+boosting (LightGBM, XGBoost), deep learning (N-HiTS, LSTM, GRU, TCN,
+PatchTST) and zero-shot and fine-tuned foundation models (Chronos-Bolt,
+TimesFM, Moirai), each with and without external inputs. LightGBM with
+external inputs is both the most accurate and the most stable model:
+week-ahead MASE 0.55 (MAE 69 trips per hour) against 1.17 for the
+seasonal naive, and 0.75 when observed weather is replaced by archived
+weather forecasts. Without external inputs, gradient boosting, deep
+learning and foundation models all land in a narrow band (MASE 0.89 to
+1.01), so external information, mostly weather, matters more than model
+class. Zero-shot foundation models beat every statistical model with no
+training at all, and error grows little with the horizon because weekly
+seasonality carries most of the signal.
+\end{abstract}
 
 \section{1 Introduction and research
 questions}\label{introduction-and-research-questions}
@@ -194,13 +217,14 @@ Period
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Bluebikes system data (s3.amazonaws.com/hubway-data) & 57 monthly trip
-files, 202201 to 202609 & one row per trip & Jan 2022 to Sep 2026 \\
-Open-Meteo archive API, Boston Logan (42.36 N, 71.01 W) & temperature,
-apparent temperature, precipitation, rain, snowfall, wind, humidity,
-cloud cover & hourly & same \\
-\texttt{holidays.US(subdiv="MA")} & US and Massachusetts holidays,
-incl.~Patriots' Day & daily & 2022 to 2026 \\
+Bluebikes system data {[}1{]} (s3.amazonaws.com/hubway-data) & 57
+monthly trip files, 202201 to 202609 & one row per trip & Jan 2022 to
+Sep 2026 \\
+Open-Meteo archive API {[}2{]}, Boston Logan (42.36 N, 71.01 W) &
+temperature, apparent temperature, precipitation, rain, snowfall, wind,
+humidity, cloud cover & hourly & same \\
+\texttt{holidays.US(subdiv="MA")} {[}3{]} & US and Massachusetts
+holidays, incl.~Patriots' Day & daily & 2022 to 2026 \\
 Hand-built academic calendar (Northeastern, BU, Harvard, MIT published
 calendars) & term dates, breaks, finals, move-in weeks & daily & 2022 to
 2026 \\
@@ -245,7 +269,7 @@ rideable\_type & not present (set to ``unknown'') & rideable\_type \\
 }
 
 File names are not uniform (202511 is \texttt{.csv.zip}, 202609 is an
-uncompressed \texttt{.csv}), so \texttt{src/data.py} resolves names from
+uncompressed \texttt{.csv}), so the download script resolves names from
 the S3 bucket listing. All cleaning and aggregation runs in DuckDB,
 without loading raw trips into pandas.
 
@@ -299,17 +323,15 @@ outages}\label{hourly-series-daylight-saving-time-and-outages}
   always uses the observed \texttt{y}, so the 2026 blizzard counts
   against every model in the test period.
 \item
-  \textbf{External features} (owned by Devansh,
-  \texttt{src/features.py}) are joined on the hour: calendar encodings,
+  \textbf{External features} are joined on the hour: calendar encodings,
   weather (Open-Meteo returns one value per local clock hour; the
   spring-forward hour is replaced by linear interpolation, the fall-back
   hour keeps its single value; there are no other gaps), holiday flags
   (\texttt{is\_holiday}, \texttt{is\_holiday\_eve},
   \texttt{is\_bridge\_day}) and academic flags
   (\texttt{n\_schools\_in\_session} 0 to 4, \texttt{is\_move\_in\_week},
-  \texttt{is\_finals}). The final table
-  \texttt{data/processed/hourly.parquet} has 41,616 rows, 35 columns and
-  no missing values.
+  \texttt{is\_finals}). The final modeling table has 41,616 rows, 35
+  columns and no missing values.
 \end{itemize}
 
 \subsection{2.5 Splits and forecast
@@ -385,11 +407,11 @@ marks the 2024 growth as a level shift rather than an ongoing trend.
 \caption{Figure 3. MSTL decomposition.}
 \end{figure}
 
-\textbf{Figure 3.} MSTL is a decomposition into several seasonal cycles
-plus trend. In hourly data the daily cycle dominates: its 5 to 95\%
-range is about 1,300 trips per hour, against about 575 for the weekly
-cycle and 370 for the residual. In daily data the yearly cycle (about
-14,600 trips per day) is roughly four times the weekly one (about
+\textbf{Figure 3.} MSTL {[}4{]} is a decomposition into several seasonal
+cycles plus trend. In hourly data the daily cycle dominates: its 5 to
+95\% range is about 1,300 trips per hour, against about 575 for the
+weekly cycle and 370 for the residual. In daily data the yearly cycle
+(about 14,600 trips per day) is roughly four times the weekly one (about
 3,800).
 
 \begin{figure}
@@ -464,9 +486,10 @@ to 2024 (26,304 hours), validation 2025 (8,760 hours) and test January
 to September 2026 (6,552 hours). The 13 fall-check origins of October to
 December 2025 sit inside validation.
 
-\textbf{Stationarity.} ADF is the augmented Dickey-Fuller test (null
-hypothesis: unit root). KPSS is the Kwiatkowski-Phillips-Schmidt-Shin
-test (null hypothesis: stationary).
+\textbf{Stationarity.} ADF is the augmented Dickey-Fuller test {[}5{]}
+(null hypothesis: unit root). KPSS is the
+Kwiatkowski-Phillips-Schmidt-Shin test {[}6{]} (null hypothesis:
+stationary).
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lrrrr@{}}
@@ -491,13 +514,12 @@ difference is indicated for ARIMA-type models.
 
 \subsection{4.1 Evaluation framework}\label{evaluation-framework}
 
-Every model writes its forecasts in one shared long format
-(\texttt{results/forecasts/\{model\}\_\_\{exog\textbar{}noexog\}.parquet}:
-origin, ds, h, y\_hat, lo80, hi80, model, exog, fit\_seconds).
-\texttt{validate\_forecast\_df()} in the frozen \texttt{src/evaluate.py}
-checks the columns, types and the rule ds = origin + (h − 1) hours, and
-confirms that every origin has all 168 horizons. One script
-(\texttt{src/report\_eval.py}) then scores every model the same way.
+Every model writes its forecasts in one shared long format (origin, ds,
+h, y\_hat, lo80, hi80, model, exog, fit\_seconds). A shared validation
+function, frozen before any model was scored, checks the columns, types
+and the rule ds = origin + (h − 1) hours, and confirms that every origin
+has all 168 horizons. One evaluation script then scores every model the
+same way (Appendix C lists the code).
 
 \begin{itemize}
 \tightlist
@@ -510,9 +532,9 @@ confirms that every origin has all 168 horizons. One script
   overnight hours have zero or near-zero trips, which makes it undefined
   or explosive.
 \item
-  \textbf{MASE} = MAE divided by the in-sample MAE of the 168-hour
-  seasonal naive on the training split (125.38 trips per hour). MASE
-  \textless{} 1 means the model beats repeating last week.
+  \textbf{MASE} {[}7{]} = MAE divided by the in-sample MAE of the
+  168-hour seasonal naive on the training split (125.38 trips per hour).
+  MASE \textless{} 1 means the model beats repeating last week.
 \item
   \textbf{Coverage80}: the share of actual values inside {[}lo80,
   hi80{]}, for models that produce intervals; the ideal is 0.80.
@@ -524,17 +546,17 @@ confirms that every origin has all 168 horizons. One script
   \textbf{Stability}: mean ± standard deviation of each metric across
   the 39 test origins, per-origin boxplots, and MAE by season.
 \item
-  \textbf{Significance}: the Diebold-Mariano test on absolute errors for
-  h = 1 to 24 (Newey-West variance with 23 lags and the Harvey
-  small-sample correction).
+  \textbf{Significance}: the Diebold-Mariano test {[}8{]} on absolute
+  errors for h = 1 to 24 (Newey-West variance with 23 lags and the
+  Harvey-Leybourne-Newbold small-sample correction {[}9{]}).
 \end{itemize}
 
 \subsection{4.2 Baselines}\label{baselines}
 
-Four baselines are computed at every origin from the observed series
-before the origin (\texttt{src/baselines.py}). \textbf{Naive} repeats
-the last observed hour. \textbf{SeasonalNaive24} repeats the last 24
-hours. \textbf{SeasonalNaive168} repeats the last full week.
+Four standard benchmark methods {[}10{]} are computed at every origin
+from the observed series before the origin. \textbf{Naive} repeats the
+last observed hour. \textbf{SeasonalNaive24} repeats the last 24 hours.
+\textbf{SeasonalNaive168} repeats the last full week.
 \textbf{WindowAverage4w} forecasts each hour as the mean of the same
 hour of the week over the previous four weeks. They need no fitting
 (under 0.05 s for all 52 origins) and produce no intervals.
@@ -548,63 +570,63 @@ imputed) and scored on raw \texttt{y}. Choices were made on validation
 weeks January--September 2025, so the October--December ``fall check''
 stays out of tuning. Models that are fit once are estimated on data
 before 2025-10-01 for the fall-check origins, then re-estimated on Train
-+ Validation (data before 2026-01-01) for the test origins. Code:
-\texttt{src/models\_stat.py} and \texttt{src/models\_arima.py};
-selection logs: \texttt{results/tuning/}.
++ Validation (data before 2026-01-01) for the test origins.
 
 \textbf{MSTL + AutoETS (no external inputs; refit at every origin).}
-\texttt{statsforecast} MSTL with seasonal periods 24 and 168 h, and the
-remaining trend forecast by AutoETS (additive or multiplicative error,
-chosen automatically, no seasonal component). At each origin the model
-is refit on a trailing window ending at the origin. The window length
-(8, 26 or 52 weeks) and the scale (raw or \texttt{log1p}) were chosen on
-validation. The best was 26 weeks on the raw scale; \texttt{log1p} was
-clearly worse. The 80\% interval comes from the ETS trend forecaster.
+MSTL {[}4{]} from \texttt{statsforecast} {[}11{]} with seasonal periods
+24 and 168 h, and the remaining trend forecast by AutoETS (additive or
+multiplicative error, chosen automatically, no seasonal component). At
+each origin the model is refit on a trailing window ending at the
+origin. The window length (8, 26 or 52 weeks) and the scale (raw or
+\texttt{log1p}) were chosen on validation. The best was 26 weeks on the
+raw scale; \texttt{log1p} was clearly worse. The 80\% interval comes
+from the ETS trend forecaster.
 
 \textbf{Prophet (with and without external inputs; fit once, then
-predicts every origin).} Yearly and weekly seasonality, plus two
-conditional daily seasonalities (Fourier order 10): one for weekdays
-(commute peaks) and one for weekends (midday leisure). Without these, a
-single daily shape would blur the two. The version with external inputs
-adds the Massachusetts holiday calendar (a window of ±1 day around each
-holiday) and regressors for temperature, temperature², precipitation,
-snowfall, 48-h snowfall, a rain flag, and the academic flags. The grid
-from Plan §5.2 was searched, \texttt{changepoint\_prior\_scale} ∈
-\{0.01, 0.05, 0.2\} × \texttt{seasonality\_mode} ∈ \{additive,
-multiplicative\}, crossed with the target scale ∈ \{log1p, raw\}, which
-gives 12 fits per variant. Both variants chose additive seasonality on
-\texttt{log1p}. Without external inputs,
-\texttt{changepoint\_prior\_scale} = 0.2 won; with external inputs, 0.05
-won. Multiplicative seasonality was worse in every setting. Prophet uses
-no lagged values of y, so a model fit once loses nothing at later
-origins.
+predicts every origin).} Prophet {[}12{]} with yearly and weekly
+seasonality, plus two conditional daily seasonalities (Fourier order
+10): one for weekdays (commute peaks) and one for weekends (midday
+leisure). Without these, a single daily shape would blur the two. The
+version with external inputs adds the Massachusetts holiday calendar (a
+window of ±1 day around each holiday) and regressors for temperature,
+temperature², precipitation, snowfall, 48-h snowfall, a rain flag, and
+the academic flags. A grid was searched over
+\texttt{changepoint\_prior\_scale} ∈ \{0.01, 0.05, 0.2\} ×
+\texttt{seasonality\_mode} ∈ \{additive, multiplicative\}, crossed with
+the target scale ∈ \{log1p, raw\}, which gives 12 fits per variant. Both
+variants chose additive seasonality on \texttt{log1p}. Without external
+inputs, \texttt{changepoint\_prior\_scale} = 0.2 won; with external
+inputs, 0.05 won. Multiplicative seasonality was worse in every setting.
+Prophet uses no lagged values of y, so a model fit once loses nothing at
+later origins.
 
-\textbf{ARIMA (Plan §5.2 SHOULD; fit once, re-filtered at every
-origin).} A seasonal ARIMA with period 168 is impractical on 35k hours,
-so two families were fitted with \texttt{statsmodels} SARIMAX on the
-last 52 weeks before the cutoff. (i) \emph{Fourier}: y = Fourier terms
-(K = 4--6 for the 24-h cycle, K = 3--5 for the 168-h cycle) + trend +
-external inputs, with ARMA(p, q) errors and d = 0, as the ADF/KPSS tests
-indicated. (ii) \emph{SDiff168}: the seasonal difference y −
-y{[}t−168{]} (D = 1 at lag 168) modeled as ARMA(p, q) plus the same-lag
-differences of the external inputs. The two families are needed because
-differencing at lag 168 cancels every Fourier term whose period divides
-168, so the two approaches cannot be combined. Within each family, K and
-then the order (p, q) ∈ \{(1,0), (2,0), (1,1), (2,1)\} were chosen by
-AICc on the 2024 fit. Between families and between the log and raw
-scales, AICc is not comparable, so the choice used validation MAE.
-Fourier terms with K up to 6/5 cannot represent the different weekday
-and weekend daily shapes, and that family lost clearly. The SDiff168
-family was selected, and its files are named \texttt{ARIMA\_SDiff168}.
-At each origin the estimated parameters are kept, and the Kalman filter
-is re-run on the 52 weeks before the origin (\texttt{res.apply}); the
-model then forecasts 168 h ahead with 80\% intervals.
+\textbf{ARIMA (fit once, re-filtered at every origin).} A seasonal ARIMA
+with period 168 is impractical on 35k hours, so two families were fitted
+with \texttt{statsmodels} {[}13{]} SARIMAX on the last 52 weeks before
+the cutoff. (i) \emph{Fourier}: y = Fourier terms (K = 4--6 for the 24-h
+cycle, K = 3--5 for the 168-h cycle) + trend + external inputs, with
+ARMA(p, q) errors and d = 0, as the ADF/KPSS tests indicated. (ii)
+\emph{SDiff168}: the seasonal difference y − y{[}t−168{]} (D = 1 at lag
+168) modeled as ARMA(p, q) plus the same-lag differences of the external
+inputs. The two families are needed because differencing at lag 168
+cancels every Fourier term whose period divides 168, so the two
+approaches cannot be combined. Within each family, K and then the order
+(p, q) ∈ \{(1,0), (2,0), (1,1), (2,1)\} were chosen by AICc on the 2024
+fit. Between families and between the log and raw scales, AICc is not
+comparable, so the choice used validation MAE. Fourier terms with K up
+to 6/5 cannot represent the different weekday and weekend daily shapes,
+and that family lost clearly. The SDiff168 family was selected, and its
+files are named \texttt{ARIMA\_SDiff168}. At each origin the estimated
+parameters are kept, and the Kalman filter is re-run on the 52 weeks
+before the origin (\texttt{res.apply}); the model then forecasts 168 h
+ahead with 80\% intervals.
 
 \subsection{4.4 Gradient boosting}\label{gradient-boosting}
 
-\textbf{LightGBM via \texttt{mlforecast} (with and without external
-inputs).} The model is global and recursive: it predicts one hour, feeds
-that prediction back as a lag, and repeats for 168 steps. Features:
+\textbf{LightGBM {[}14{]} via \texttt{mlforecast} {[}15{]} (with and
+without external inputs).} The model is global and recursive: it
+predicts one hour, feeds that prediction back as a lag, and repeats for
+168 steps. Features:
 
 \begin{itemize}
 \tightlist
@@ -612,9 +634,8 @@ that prediction back as a lag, and repeats for 168 steps. Features:
   lags of 1, 2, 3, 24, 48, 168 and 336 h;
 \item
   rolling mean and standard deviation over 24 and 168 h, computed on y
-  shifted by one hour. An automated check asserts that these match
-  \texttt{features.add\_ml\_features} exactly, so no current or future
-  value leaks in;
+  shifted by one hour. An automated check asserts that these match the
+  shared feature code exactly, so no current or future value leaks in;
 \item
   calendar columns: hour, day of week, month, day of year, sine/cosine
   encodings of each, a weekend flag, and days since 2022-01-01.
@@ -631,18 +652,16 @@ history before the origin and forecasts the next 168 h. Fitting a fresh
 model at every origin would have repeated the same fit for little
 benefit.
 
-\emph{Trend handling (Plan §5.3, §9).} Three variants were compared on
-validation with default hyperparameters: (a) raw y with the trend
-feature; (b) y − y{[}t−168{]} (\texttt{Differences({[}168{]})}); (c) y
-divided by its trailing 365-day mean, with that level held at its value
-at the origin for the forecast week. Variant (c) had the lowest
-validation MAE both with and without external inputs and was used. The
-mean error for every variant is logged in
-\texttt{results/tuning/lgbm\_*\_trend\_check.json}.
+\emph{Trend handling.} Three variants were compared on validation with
+default hyperparameters: (a) raw y with the trend feature; (b) y −
+y{[}t−168{]} (\texttt{Differences({[}168{]})}); (c) y divided by its
+trailing 365-day mean, with that level held at its value at the origin
+for the forecast week. Variant (c) had the lowest validation MAE both
+with and without external inputs and was used.
 
-\emph{Tuning.} Optuna's TPE sampler (seed 42) ran 25 trials per variant
-on mean validation MAE over the January--September 2025 Mondays. The
-search space was \texttt{num\_leaves} 15--255 (log scale),
+\emph{Tuning.} Optuna's {[}16{]} TPE sampler (seed 42) ran 25 trials per
+variant on mean validation MAE over the January--September 2025 Mondays.
+The search space was \texttt{num\_leaves} 15--255 (log scale),
 \texttt{learning\_rate} 0.01--0.2 (log scale),
 \texttt{min\_child\_samples} 10--300 (log scale),
 \texttt{feature\_fraction} 0.4--1.0 and \texttt{n\_estimators} 200--2000
@@ -650,18 +669,26 @@ search space was \texttt{num\_leaves} 15--255 (log scale),
 interval adds the 10th and 90th percentiles of validation residuals,
 computed separately for each 24-hour block of the horizon.
 
-\emph{SHAP.} Exact TreeSHAP values were computed for 5,000 training rows
-of the final model with external inputs. Lag features dominate. The
-external columns account for 10\% of total mean \textbar SHAP\textbar{}
-(saved as \texttt{lgbm\_shap\_exog.json} in \texttt{results/figures/}),
-because the recursive lags already carry most of the current weather
-signal. The lags cannot know the \emph{coming} week's weather, which is
-where the external inputs earn their gain over the version without them
-(§5.2). Figure: summary plot and dependence plots for temperature and
-hour.
+\emph{SHAP.} Exact TreeSHAP {[}17, 18{]} values were computed for 5,000
+training rows of the final model with external inputs. Lag features
+dominate. The external columns account for 10\% of total mean
+\textbar SHAP\textbar, because the recursive lags already carry most of
+the current weather signal. The lags cannot know the \emph{coming}
+week's weather, which is where the external inputs earn their gain over
+the version without them (§5.2). Figure 4.1 shows the summary plot and
+the dependence on temperature.
 
 \includegraphics[width=0.48\linewidth,height=\textheight,keepaspectratio,alt={SHAP summary, LightGBM with external inputs}]{../results/figures/lgbm_shap_summary_exog.png}
 \includegraphics[width=0.48\linewidth,height=\textheight,keepaspectratio,alt={SHAP dependence on temperature}]{../results/figures/lgbm_shap_dependence_temp_exog.png}
+
+\textbf{Figure 4.1.} Left: SHAP summary for LightGBM with external
+inputs; features are ordered by mean \textbar SHAP\textbar, and colour
+is the feature value. The lags at 1, 168, 24 and 336 h dominate; heavy
+precipitation pushes forecasts down. Right: the SHAP value of
+temperature against temperature, coloured by the two-week lag. The
+effect rises to a peak at about 20 to 25 °C and falls above 30 °C, the
+same inverted U as in figure 6. SHAP values are on the scale of the
+model target (demand relative to its trailing 365-day level).
 
 \emph{Ablation for RQ1.} With the same variant and hyperparameters, the
 model was refit with only the weather columns
@@ -669,59 +696,57 @@ model was refit with only the weather columns
 columns (\texttt{LightGBM\_eventsonly}). A third refit added Red Sox
 home-game flags to all external inputs (\texttt{LightGBM\_redsox}; game
 day, and a window from 1 h before first pitch to 4 h after, built from
-Baseball-Reference schedules and joined at load time). It did not
-improve either period, so the event flags stop at holidays and the
+Baseball-Reference schedules {[}29{]} and joined at load time). It did
+not improve either period, so the event flags stop at holidays and the
 academic calendar.
 
-\textbf{XGBoost (Plan §5.3 SHOULD, robustness check).} It uses the same
-features, recursive setup and trend variant as LightGBM, with fixed
-settings (depth 8, learning rate 0.05, 800 trees, subsample 0.8, column
-sample 0.6, \texttt{hist} tree method) and no tuning. It tests whether
-the LightGBM ranking depends on the library.
+\textbf{XGBoost {[}19{]} (robustness check).} It uses the same features,
+recursive setup and trend variant as LightGBM, with fixed settings
+(depth 8, learning rate 0.05, 800 trees, subsample 0.8, column sample
+0.6, \texttt{hist} tree method) and no tuning. It tests whether the
+LightGBM ranking depends on the library.
 
-\emph{Forecast weather (stretch, \texttt{LightGBM\_fcstweather}).} All
-other runs with external inputs use observed weather for the forecast
-week, an ``oracle'' no forecaster has at the origin, so their gain is an
-upper bound. For a realistic estimate we pulled archived forecasts from
-Open-Meteo's Previous Runs API (\texttt{src/weather\_forecast.py}; same
-point and variables as the observed weather): for each hour it stores
-the value predicted 1 to 7 days earlier. At origin O, forecast hour h
-takes the prediction made ceil(h/24) days before that hour, so every
-value was issued at most 1 h before O. Caveat: Open-Meteo does not
-publish each value's model-run time, so values near a 24 h boundary may
-come from a run finished a few hours before O that a real forecaster
-might not yet have downloaded. Coverage is complete for the 2025
-validation, fall-check and test origins, except 13 hours of cloud cover
-at origin 2026-04-13, which are forward-filled. All variables exist only
-from 2024, so training keeps observed weather, and the tuned LightGBM is
-refit with no re-tuning. At each origin the 168 forecast-week weather
-values are replaced by the forecasts, the derived rain flag and 48-h
-snowfall are recomputed, and the 80\% interval comes from 2025
-validation residuals computed with forecast weather, so it includes
-weather-forecast error. Temperature forecast error grows from 1.35 °C at
-one day ahead to 2.92 °C at seven days
-(\texttt{results/weather\_forecast\_coverage.md}).
+\emph{Forecast weather (\texttt{LightGBM\_fcstweather}).} All other runs
+with external inputs use observed weather for the forecast week, an
+``oracle'' no forecaster has at the origin, so their gain is an upper
+bound. For a realistic estimate we pulled archived forecasts from
+Open-Meteo's Previous Runs API {[}2{]} (same point and variables as the
+observed weather): for each hour it stores the value predicted 1 to 7
+days earlier. At origin O, forecast hour h takes the prediction made
+ceil(h/24) days before that hour, so every value was issued at most 1 h
+before O. Caveat: Open-Meteo does not publish each value's model-run
+time, so values near a 24 h boundary may come from a run finished a few
+hours before O that a real forecaster might not yet have downloaded.
+Coverage is complete for the 2025 validation, fall-check and test
+origins, except 13 hours of cloud cover at origin 2026-04-13, which are
+forward-filled. All variables exist only from 2024, so training keeps
+observed weather, and the tuned LightGBM is refit with no re-tuning. At
+each origin the 168 forecast-week weather values are replaced by the
+forecasts, the derived rain flag and 48-h snowfall are recomputed, and
+the 80\% interval comes from 2025 validation residuals computed with
+forecast weather, so it includes weather-forecast error. Temperature
+forecast error grows from 1.35 °C at one day ahead to 2.92 °C at seven
+days.
 
 \subsection{4.5 Deep learning}\label{deep-learning}
 
-All deep models use \texttt{neuralforecast} 3.4 (notebook
-\texttt{notebooks/venkat\_dl\_foundation.ipynb}), so they share data
-handling: input window 336 h (two weeks), horizon 168 h, target
+All deep models use \texttt{neuralforecast} 3.4 {[}20{]}, so they share
+data handling: input window 336 h (two weeks), horizon 168 h, target
 \texttt{log1p(y\_train)} back-transformed with \texttt{expm1}, a robust
 (median/MAD) scaler per window, and the multi-quantile (MQ) loss for the
 10/50/90 \% quantiles (median = point forecast, 10--90 \% = the 80 \%
-interval). We train N-HiTS (MUST) and an LSTM (MUST, two-layer encoder
-of 128 units with an MLP decoder), each in a \texttt{noexog} and an
-\texttt{exog} variant, plus two SHOULD-tier models: a temporal
-convolutional network (TCN; dilated causal convolutions with dilations
-1--128, so the receptive field covers the 336 h window) in both
-variants, a GRU (stretch; same protocol and input sets as the LSTM, exog
-averaged over seeds 42/43/44) in both variants, and PatchTST (a
-Transformer over 24 h patches with 12 h stride, three encoder layers,
-RevIN normalization). PatchTST in \texttt{neuralforecast} accepts no
-external inputs at all, so it is univariate (\texttt{noexog} only); we
-chose it over TFT because CPU time was short and one Transformer
-suffices for the comparison.
+interval). We train N-HiTS {[}21{]} and an LSTM {[}22{]} (two-layer
+encoder of 128 units with an MLP decoder), each in a \texttt{noexog} and
+an \texttt{exog} variant, plus a temporal convolutional network (TCN
+{[}23{]}; dilated causal convolutions with dilations 1--128, so the
+receptive field covers the 336 h window) in both variants, a GRU
+{[}24{]} (same protocol and input sets as the LSTM, exog averaged over
+seeds 42/43/44) in both variants, and PatchTST {[}25{]} (a Transformer
+over 24 h patches with 12 h stride, three encoder layers, RevIN
+normalization). PatchTST in \texttt{neuralforecast} accepts no external
+inputs at all, so it is univariate (\texttt{noexog} only); we chose it
+over TFT because CPU time was short and one Transformer suffices for the
+comparison.
 
 \emph{Training protocol.} Models are trained once, not per origin. For
 selection, a model is fit on data before 2025-10-01 with
@@ -775,35 +800,35 @@ PatchTST fits take 4--7 min (selection) and 2.5--4 min (refit).
 
 \subsection{4.6 Foundation models}\label{foundation-models}
 
-Chronos-Bolt (\texttt{amazon/chronos-bolt-base}, 205 M parameters,
-\texttt{chronos-forecasting} 3.0) is used zero-shot: no training or
-tuning on Bluebikes data. At each origin it receives the last 2,048
-hours (about 12 weeks) of \texttt{y\_train} before the origin as raw
-counts (the model scales them internally) and returns the 0.1, 0.5 and
-0.9 quantiles for the next 168 hours; the median is the point forecast
-and the 0.1--0.9 band the 80 \% interval. Bolt occasionally returns
-crossed quantiles, so the three are sorted before saving (quantile
-rearrangement). The context uses the same \texttt{y\_train} rule as the
-deep models and scoring uses raw \texttt{y}. It cannot take external
-inputs, so there is only a \texttt{noexog} variant. Inference on the
-laptop CPU took about 0.4 s per origin, under a minute for all 52
+Chronos-Bolt {[}26{]} (\texttt{amazon/chronos-bolt-base}, 205 M
+parameters, \texttt{chronos-forecasting} 3.0) is used zero-shot: no
+training or tuning on Bluebikes data. At each origin it receives the
+last 2,048 hours (about 12 weeks) of \texttt{y\_train} before the origin
+as raw counts (the model scales them internally) and returns the 0.1,
+0.5 and 0.9 quantiles for the next 168 hours; the median is the point
+forecast and the 0.1--0.9 band the 80 \% interval. Bolt occasionally
+returns crossed quantiles, so the three are sorted before saving
+(quantile rearrangement). The context uses the same \texttt{y\_train}
+rule as the deep models and scoring uses raw \texttt{y}. It cannot take
+external inputs, so there is only a \texttt{noexog} variant. Inference
+on the laptop CPU took about 0.4 s per origin, under a minute for all 52
 origins, with no training cost (\texttt{fit\_seconds} = 0). TimesFM 2.5
-(\texttt{google/timesfm-2.5-200m-pytorch}, 200 M parameters,
+{[}27{]} (\texttt{google/timesfm-2.5-200m-pytorch}, 200 M parameters,
 \texttt{timesfm} 3.0.2) is run the same way: zero-shot, the same 2,048 h
 \texttt{y\_train} context, horizon 168, input normalization on, the
 continuous quantile head with quantile-crossing fix; its 0.5 decile is
 the point forecast and the 0.1/0.9 deciles the 80 \% interval. It needed
 about 0.1 s per origin on the laptop CPU.
 
-\emph{Stretch.} \textbf{Chronos-Bolt fine-tuned}
-(\texttt{ChronosBoltFT}): full fine-tune of \texttt{chronos-bolt-base}
-with its own quantile loss (AdamW, learning rate 1e-5, batch 32, same
-2,048 h context, univariate). The step count was chosen on Train with
-validation loss on the January--September 2025 Mondays: the best was 200
-steps, and the 40-minute CPU cap stopped the search at step 478, after
-the validation loss had already turned up. For the test origins the
-model restarts from the pretrained weights and trains 200 steps on Train
-+ Validation (722 s). \textbf{Moirai}
+\emph{Fine-tuning and a third foundation model.} \textbf{Chronos-Bolt
+fine-tuned} (\texttt{ChronosBoltFT}): full fine-tune of
+\texttt{chronos-bolt-base} with its own quantile loss (AdamW, learning
+rate 1e-5, batch 32, same 2,048 h context, univariate). The step count
+was chosen on Train with validation loss on the January--September 2025
+Mondays: the best was 200 steps, and the 40-minute CPU cap stopped the
+search at step 478, after the validation loss had already turned up. For
+the test origins the model restarts from the pretrained weights and
+trains 200 steps on Train + Validation (722 s). \textbf{Moirai} {[}28{]}
 (\texttt{Salesforce/moirai-1.1-R-base}, \texttt{uni2ts} 2.0) runs
 zero-shot with the same context, 100 samples summarized to the
 0.1/0.5/0.9 quantiles. Patch size 32 was chosen on the 2025 validation
@@ -914,14 +939,63 @@ Naive (noexog) & baseline & 79.3 ± 61.2 & 404.8 ± 197.2 & 428.4 ± 168.6
 \end{longtable}
 }
 
+\textbf{Table 5.1b.} Test RMSE (trips per hour) and sMAPE (\%) at 1 day
+and 1 week ahead, best runs of each family and the two reference
+baselines; means over the 39 test origins.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2727}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1636}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1455}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1455}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+family
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+RMSE h=1-24
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+sMAPE h=1-24
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+RMSE h=1-168
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+sMAPE h=1-168
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+LightGBM (exog) & gradient boosting & \textbf{103.6} & \textbf{27.8} &
+\textbf{109.1} & \textbf{19.9} \\
+LightGBM\_fcstweather (exog) & gradient boosting & 123.5 & 28.2 & 158.2
+& 24.0 \\
+GRU (exog) & deep learning & 146.5 & 34.0 & 157.4 & 26.3 \\
+ChronosBoltFT (noexog) & foundation & 157.3 & 33.6 & 178.8 & 28.0 \\
+TimesFM (noexog) & foundation & 158.5 & 40.3 & 183.8 & 31.1 \\
+LightGBM (noexog) & gradient boosting & 174.6 & 37.7 & 184.3 & 29.7 \\
+ARIMA\_SDiff168 (exog) & statistical & 181.1 & 38.6 & 195.7 & 29.9 \\
+WindowAverage4w (noexog) & baseline & 193.7 & 38.7 & 202.0 & 30.7 \\
+SeasonalNaive168 (noexog) & baseline & 240.1 & 51.4 & 242.8 & 36.7 \\
+\end{longtable}
+}
+
 \begin{itemize}
 \tightlist
 \item
   \textbf{Gradient boosting with external inputs is the clear winner.}
   LightGBM (exog) reaches week-ahead MASE 0.55 (MAE 69 trips per hour),
   against 1.17 (147) for the 168-hour seasonal naive, a 53\% reduction.
-  XGBoost (exog) is close behind (0.59). Full per-metric tables (RMSE,
-  sMAPE) are in \texttt{results/tables/benchmark\_test.md}.
+  XGBoost (exog) is close behind (0.59). RMSE and sMAPE (table 5.1b) put
+  LightGBM (exog) first as well, and the order of the families is the
+  same as by MAE; only near-ties swap (TimesFM has a slightly lower
+  week-ahead RMSE than LightGBM without external inputs, but a higher
+  MAE and sMAPE). sMAPE is relative, so a quiet overnight hour counts as
+  much as a commute peak; it is reported for completeness, and MASE is
+  the main ranking metric.
 \item
   \textbf{Best per family (week-ahead MASE):} gradient boosting 0.55
   (LightGBM exog; 0.75 with forecast weather, §5.2), deep learning 0.79
@@ -953,7 +1027,6 @@ Naive (noexog) & baseline & 79.3 ± 61.2 & 404.8 ± 197.2 & 428.4 ± 168.6
   0.63, LSTM 0.64, TCN 0.65, N-HiTS 0.67), against 1.15 for the seasonal
   naive. The foundation models are weaker there (Chronos-Bolt fine-tuned
   0.84, TimesFM 0.98, Moirai 0.99 noexog and 1.27 exog, Chronos 1.00).
-  See \texttt{results/tables/benchmark\_fall.md}.
 \item
   \textbf{Significance.} A Diebold-Mariano test on day-ahead absolute
   errors (936 hours) finds LightGBM (exog) better than the seasonal
@@ -1059,8 +1132,8 @@ XGBoost & 19.74 & 19.85 & -0.54 & 131.44 & 78.61 & 40.19 & 122.62 &
   lead time, as the weather forecasts degrade: at h = 1 it is almost
   unchanged (0.138 vs 0.133), one day ahead 0.66 vs 0.58, and by day 7
   its MAE (124) is close to that of the model without external inputs
-  (128) (\texttt{results/tables/horizon\_by\_day.md}). The 80\% interval
-  still covers 79\% of hours. Fall check: 0.59 vs 0.50.
+  (128). The 80\% interval still covers 79\% of hours. Fall check: 0.59
+  vs 0.50.
 \end{itemize}
 
 \textbf{Table 5.2b.} LightGBM with three weather inputs: MASE by horizon
@@ -1125,8 +1198,7 @@ each family.}
 \end{figure}
 
 \textbf{Table 5.3.} Test MAE by forecast day (day 1 = h 1 to 24, Monday;
-day 7 = h 145 to 168, Sunday), selected models. All runs:
-\texttt{results/tables/horizon\_by\_day.md}.
+day 7 = h 145 to 168, Sunday), selected models.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lrrrrrrr@{}}
@@ -1177,8 +1249,8 @@ SeasonalNaive168 & 171 & 165 & 118 & 133 & 116 & 161 & 157 \\
 \includegraphics[width=0.4\linewidth,height=\textheight,keepaspectratio,alt={Per-origin week-ahead MAE}]{../results/figures/eval_origin_boxplot.png}
 \includegraphics[width=0.46\linewidth,height=\textheight,keepaspectratio,alt={Week-ahead MAE by season}]{../results/figures/eval_season_heatmap.png}
 
-\emph{Figure 5.3 (left). Per-origin week-ahead MAE. Figure 5.4 (right).
-Week-ahead MAE by season.}
+\textbf{Figure 5.3 (left).} Per-origin week-ahead MAE. \textbf{Figure
+5.4 (right).} Week-ahead MAE by season.
 
 \begin{itemize}
 \tightlist
@@ -1197,8 +1269,7 @@ Week-ahead MAE by season.}
 
 \subsection{5.5 Uncertainty}\label{uncertainty}
 
-80\% prediction intervals (week ahead, test). Full table:
-\texttt{results/tables/intervals.md}.
+80\% prediction intervals (week ahead, test).
 
 \begin{itemize}
 \tightlist
@@ -1224,8 +1295,7 @@ Week-ahead MAE by season.}
 \subsection{5.6 Trade-offs}\label{trade-offs}
 
 \textbf{Table 5.4.} Training time, inference time per origin and
-interpretability against day-ahead MASE, one or two runs per model (all
-31 runs: \texttt{results/tables/tradeoff.md}).
+interpretability against day-ahead MASE, one or two runs per model.
 
 \emph{Fit time = wall-clock training of the final Test model, tuning and
 selection fits excluded. Fit-once models: one fit on 2022-2025.
@@ -1233,8 +1303,11 @@ Refit-every-origin models (MSTL + AutoETS, baselines): time per refit
 and total over the 39 test origins. Deep models: one seed's Train+Val
 refit (runs that average 3 seeds train 3x as long in total). Foundation
 models are zero-shot (no fit), except ChronosBoltFT (200 fine-tuning
-steps on Train+Val). Inference = seconds to forecast one origin (from
-results/timings). All runs used a laptop CPU (Apple Silicon); no GPU.}
+steps on Train+Val). Inference = seconds to forecast one origin; for the
+baselines the forecast is the whole computation, so it equals the time
+per refit. † Not timed separately: the same fitted model as LightGBM
+(exog), with the forecast-week weather swapped in.} All runs used a
+laptop CPU (Apple Silicon); no GPU.\_
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -1273,7 +1346,7 @@ LightGBM (exog) & gradient boosting & once & 4.01 & 4.01 & 0.18 & Med &
 XGBoost (exog) & gradient boosting & once & 3.11 & 3.11 & 0.264 & Med &
 0.627 \\
 LightGBM\_fcstweather (exog) & gradient boosting & once & 12.2 & 12.2 &
-& Med & 0.656 \\
+† & Med & 0.656 \\
 NHITS (exog) & deep learning & once & 163 & 163 & 0.000971 & Low &
 0.735 \\
 TCN (exog) & deep learning & once & 140 & 140 & 0.00181 & Low & 0.798 \\
@@ -1302,9 +1375,9 @@ PatchTST (noexog) & deep learning & once & 249 & 249 & 0.000986 & Low &
 Moirai (exog) & foundation & none (zero-shot) & 0 & 0 & 3.01 & Low &
 1.06 \\
 WindowAverage4w (noexog) & baseline & every origin (39) & 0.000628 &
-0.0245 & & High & 1.1 \\
+0.0245 & 0.000628 & High & 1.1 \\
 SeasonalNaive168 (noexog) & baseline & every origin (39) & 0.000521 &
-0.0203 & & High & 1.36 \\
+0.0203 & 0.000521 & High & 1.36 \\
 \end{longtable}
 }
 
@@ -1423,6 +1496,126 @@ training on forecast weather once enough archived forecasts exist, and
 rerunning the deep models with forecast weather; fine-tuning TimesFM and
 fine-tuning Moirai with covariates; multi-seed runs for the remaining
 single-seed deep models.
+
+\section{References}\label{references}
+
+{[}1{]} Bluebikes. \emph{System Data} (monthly trip histories).
+\url{https://bluebikes.com/system-data}; files at
+\url{https://s3.amazonaws.com/hubway-data/}. Accessed 2026.
+
+{[}2{]} Zippenfenig, P. (2023). \emph{Open-Meteo.com Weather API}
+(Historical Weather and Previous Runs APIs). Zenodo.
+\url{https://doi.org/10.5281/zenodo.7970649}
+
+{[}3{]} \emph{holidays}: a Python library for country- and
+subdivision-specific public holidays.
+\url{https://github.com/vacanza/holidays}
+
+{[}4{]} Bandara, K., Hyndman, R. J., \& Bergmeir, C. (2021). MSTL: A
+seasonal-trend decomposition algorithm for time series with multiple
+seasonal patterns. arXiv:2107.13462.
+
+{[}5{]} Dickey, D. A., \& Fuller, W. A. (1979). Distribution of the
+estimators for autoregressive time series with a unit root.
+\emph{Journal of the American Statistical Association}, 74(366),
+427--431.
+
+{[}6{]} Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., \& Shin, Y.
+(1992). Testing the null hypothesis of stationarity against the
+alternative of a unit root. \emph{Journal of Econometrics}, 54(1--3),
+159--178.
+
+{[}7{]} Hyndman, R. J., \& Koehler, A. B. (2006). Another look at
+measures of forecast accuracy. \emph{International Journal of
+Forecasting}, 22(4), 679--688.
+
+{[}8{]} Diebold, F. X., \& Mariano, R. S. (1995). Comparing predictive
+accuracy. \emph{Journal of Business \& Economic Statistics}, 13(3),
+253--263.
+
+{[}9{]} Harvey, D., Leybourne, S., \& Newbold, P. (1997). Testing the
+equality of prediction mean squared errors. \emph{International Journal
+of Forecasting}, 13(2), 281--291.
+
+{[}10{]} Hyndman, R. J., \& Athanasopoulos, G. (2021).
+\emph{Forecasting: Principles and Practice} (3rd ed.). OTexts.
+\url{https://otexts.com/fpp3/}
+
+{[}11{]} Garza, F., Mergenthaler Canseco, M., Challú, C., \& Olivares,
+K. G. (2022). StatsForecast: Lightning fast forecasting with statistical
+and econometric models. PyCon Salt Lake City.
+\url{https://github.com/Nixtla/statsforecast}
+
+{[}12{]} Taylor, S. J., \& Letham, B. (2018). Forecasting at scale.
+\emph{The American Statistician}, 72(1), 37--45.
+
+{[}13{]} Seabold, S., \& Perktold, J. (2010). statsmodels: Econometric
+and statistical modeling with Python. \emph{Proceedings of the 9th
+Python in Science Conference}.
+
+{[}14{]} Ke, G., et al.~(2017). LightGBM: A highly efficient gradient
+boosting decision tree. \emph{Advances in Neural Information Processing
+Systems 30}.
+
+{[}15{]} Nixtla. \emph{mlforecast}: Scalable machine learning for time
+series forecasting. \url{https://github.com/Nixtla/mlforecast}
+
+{[}16{]} Akiba, T., Sano, S., Yanase, T., Ohta, T., \& Koyama, M.
+(2019). Optuna: A next-generation hyperparameter optimization framework.
+\emph{Proceedings of the 25th ACM SIGKDD International Conference on
+Knowledge Discovery \& Data Mining}, 2623--2631.
+
+{[}17{]} Lundberg, S. M., \& Lee, S.-I. (2017). A unified approach to
+interpreting model predictions. \emph{Advances in Neural Information
+Processing Systems 30}.
+
+{[}18{]} Lundberg, S. M., et al.~(2020). From local explanations to
+global understanding with explainable AI for trees. \emph{Nature Machine
+Intelligence}, 2(1), 56--67.
+
+{[}19{]} Chen, T., \& Guestrin, C. (2016). XGBoost: A scalable tree
+boosting system. \emph{Proceedings of the 22nd ACM SIGKDD International
+Conference on Knowledge Discovery and Data Mining}, 785--794.
+
+{[}20{]} Olivares, K. G., Challú, C., Garza, F., Mergenthaler Canseco,
+M., \& Dubrawski, A. (2022). NeuralForecast: User friendly
+state-of-the-art neural forecasting models. PyCon Salt Lake City.
+\url{https://github.com/Nixtla/neuralforecast}
+
+{[}21{]} Challu, C., et al.~(2023). N-HiTS: Neural hierarchical
+interpolation for time series forecasting. \emph{Proceedings of the AAAI
+Conference on Artificial Intelligence}, 37(6), 6989--6997.
+
+{[}22{]} Hochreiter, S., \& Schmidhuber, J. (1997). Long short-term
+memory. \emph{Neural Computation}, 9(8), 1735--1780.
+
+{[}23{]} Bai, S., Kolter, J. Z., \& Koltun, V. (2018). An empirical
+evaluation of generic convolutional and recurrent networks for sequence
+modeling. arXiv:1803.01271.
+
+{[}24{]} Cho, K., et al.~(2014). Learning phrase representations using
+RNN encoder--decoder for statistical machine translation.
+\emph{Proceedings of EMNLP 2014}, 1724--1734.
+
+{[}25{]} Nie, Y., Nguyen, N. H., Sinthong, P., \& Kalagnanam, J. (2023).
+A time series is worth 64 words: Long-term forecasting with
+Transformers. \emph{International Conference on Learning Representations
+(ICLR)}.
+
+{[}26{]} Ansari, A. F., et al.~(2024). Chronos: Learning the language of
+time series. \emph{Transactions on Machine Learning Research}.
+
+{[}27{]} Das, A., Kong, W., Sen, R., \& Zhou, Y. (2024). A decoder-only
+foundation model for time-series forecasting. \emph{International
+Conference on Machine Learning (ICML)}.
+
+{[}28{]} Woo, G., Liu, C., Kumar, A., Xiong, C., Savarese, S., \& Sahoo,
+D. (2024). Unified training of universal time series forecasting
+transformers. \emph{International Conference on Machine Learning
+(ICML)}.
+
+{[}29{]} Sports Reference. \emph{Baseball-Reference.com}, Boston Red Sox
+season schedules 2022--2026. \url{https://www.baseball-reference.com}
 
 \section{Appendix}\label{appendix}
 
@@ -1600,5 +1793,54 @@ noexog reference & categorical calendar & 124.5 (sin/cos calendar:
   per-window-scaling diagnosis and categorical exog encoding, report
   §4.5 and §4.6.
 \end{itemize}
+
+\subsection{C. Code and data
+availability}\label{c.-code-and-data-availability}
+
+All code, tables and figures are in the project repository;
+\texttt{README.md} explains how to rerun everything.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Path
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Content
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{IE7275\_Project2\_Bluebikes.ipynb} & final notebook: every step
+from data loading to the results tables \\
+\texttt{src/data.py} & download, schema harmonization, cleaning, hourly
+aggregation (DuckDB) \\
+\texttt{src/features.py} & weather, holiday and academic-calendar
+features \\
+\texttt{src/evaluate.py} & shared metrics, forecast origins and
+forecast-file validation (frozen) \\
+\texttt{src/baselines.py}, \texttt{src/models\_stat.py},
+\texttt{src/models\_arima.py} & baselines; MSTL + AutoETS and Prophet;
+ARIMA \\
+\texttt{src/models\_lgbm.py}, \texttt{src/models\_lgbm\_fcst.py} &
+LightGBM and XGBoost, SHAP, ablations; forecast-weather LightGBM \\
+\texttt{src/weather\_forecast.py} & archived Open-Meteo weather
+forecasts \\
+\texttt{notebooks/venkat\_dl\_foundation.ipynb}, \texttt{src/moirai/} &
+deep learning and foundation models \\
+\texttt{src/report\_eval.py} & every results table and evaluation
+figure \\
+\texttt{results/forecasts/} & one forecast file per run:
+\texttt{\{model\}\_\_\{exog\textbar{}noexog\}.parquet} \\
+\texttt{results/tables/} & full tables behind section 5 (all metrics,
+all runs, per-origin scores, fall check, horizon by day, intervals,
+trade-offs) \\
+\texttt{results/tuning/} & tuning and model-selection logs (Optuna
+trials, trend-variant check, ARIMA and Prophet grids) \\
+\end{longtable}
+}
 
 \end{document}
