@@ -1,6 +1,6 @@
 ---
 title: "Forecasting Hourly Bluebikes Demand: Classical, Machine Learning, Deep Learning and Foundation Models"
-subtitle: "IE7275 Data Mining in Engineering, Fall 2026, Group Project 2"
+subtitle: "IE7275 Machine Learning & Data Analytics, Fall 2026, Group Project 2"
 author: "Rishi Hirpara, Devansh Nayak, Venkatashivsai Muppidi"
 date: |
   December 10, 2026\
