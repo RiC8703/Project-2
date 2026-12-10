@@ -19,5 +19,5 @@ logs/
 report/build/
 *.aux
 *.log
-CLAUDE.MD/
+CLAUDE.MD
 .venv-moirai/
