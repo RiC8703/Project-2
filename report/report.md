@@ -2,7 +2,9 @@
 title: "Forecasting Hourly Bluebikes Demand: Classical, Machine Learning, Deep Learning and Foundation Models"
 subtitle: "IE7275 Data Mining in Engineering, Fall 2026, Group Project 2"
 author: "Rishi Hirpara, Devansh Nayak, Venkatashivsai Muppidi"
-date: "December 10, 2026"
+date: |
+  December 10, 2026\
+  Code and data: <https://github.com/RiC8703/Project-2>
 abstract: |
   Bluebikes, Metro Boston's bike-share system, needs hourly demand forecasts to rebalance bikes and plan staff. We forecast system-wide hourly trips one week (168 hours) ahead, using 20.3 million trips from January 2022 to September 2026 joined with hourly weather, public holidays and a university academic calendar. On one shared rolling-origin protocol (39 weekly origins in January to September 2026, plus 13 fall-check origins in late 2025) we compare four baselines, statistical models (MSTL + ETS, Prophet, seasonal ARIMA), gradient boosting (LightGBM, XGBoost), deep learning (N-HiTS, LSTM, GRU, TCN, PatchTST) and zero-shot and fine-tuned foundation models (Chronos-Bolt, TimesFM, Moirai), each with and without external inputs. LightGBM with external inputs is both the most accurate and the most stable model: week-ahead MASE 0.55 (MAE 69 trips per hour) against 1.17 for the seasonal naive, and 0.75 when observed weather is replaced by archived weather forecasts. Without external inputs, gradient boosting, deep learning and foundation models all land in a narrow band (MASE 0.89 to 1.01), so external information, mostly weather, matters more than model class. Zero-shot foundation models beat every statistical model with no training at all, and error grows little with the horizon because weekly seasonality carries most of the signal.
 ---
@@ -497,7 +499,7 @@ _Fit time = wall-clock training of the final Test model, tuning and selection fi
 
 ## C. Code and data availability
 
-All code, tables and figures are in the project repository; `README.md` explains how to rerun everything.
+All code, tables and figures are in the project repository, <https://github.com/RiC8703/Project-2>; its `README.md` explains how to rerun everything. The raw trip files and the forecast files are too large for the repository; the README gives the commands that rebuild them.
 
 | Path | Content |
 |---|---|

@@ -41,7 +41,7 @@ def demote(src: str, levels: int = 1) -> str:
 
 # ------------------------------------------------------------------ 1 Setup
 md("# Forecasting Hourly Bluebikes Demand\n"
-   "**IE7275 Group Project 2, Fall 2026.** Rishi Hirpara, Devansh Nayak, Venkatashivsai Muppidi.\n\n"
+   "**IE7275 Group Project 2, Fall 2026.** Rishi Hirpara, Devansh Nayak, Venkatashivsai Muppidi.  \nRepository: https://github.com/RiC8703/Project-2\n\n"
    "System-wide hourly Bluebikes trips, January 2022 to September 2026. We compare baselines, statistical models, "
    "gradient boosting, deep learning and zero-shot foundation models on 39 weekly rolling origins in 2026 "
    "(plus 13 fall-check origins in Oct-Dec 2025), with and without external factors.\n\n"
